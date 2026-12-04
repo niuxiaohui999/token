@@ -32,7 +32,7 @@ const (
 	// 天翼云边缘AI网关（火山方舟任务型协议）原生路径，按同构透传设计。
 	EndpointContentsGenerationsTasks = "/v1/contents/generations/tasks"
 	EndpointCtyunAssets              = "/v1/api/assets"
-	// 无界智能视频：同为火山方舟任务型协议，但原生路径挂在 /api/v3 下。
+	// 科华minimax视频：同为火山方舟任务型协议，但原生路径挂在 /api/v3 下。
 	EndpointWujieVideoTasks = "/api/v3/contents/generations/tasks"
 	EndpointGeminiModels    = "/v1beta/models"
 )

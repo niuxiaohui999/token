@@ -204,7 +204,7 @@ func RegisterGatewayRoutes(
 			c.JSON(http.StatusNotFound, gin.H{"error": gin.H{"type": "not_found_error", "message": "Ctyun Asset API is not supported for this platform"}})
 		}
 	}
-	// 无界智能视频（wujie_video）：同为火山方舟任务型协议，入口沿用上游原生 /api/v3 路径。
+	// 科华minimax视频（wujie_video）：同为火山方舟任务型协议，入口沿用上游原生 /api/v3 路径。
 	wujieVideoCreateHandler := func(c *gin.Context) {
 		if getGroupPlatform(c) == service.PlatformWujieVideo || isUngroupedGatewayKey(c) {
 			h.OpenAIGateway.WujieVideoCreate(c)
@@ -510,7 +510,7 @@ func RegisterGatewayRoutes(
 	rootRoute(http.MethodPost, "/api/assets/upload", bodyLimit, ctyunAssetHandler(h.OpenAIGateway.CtyunAssetUpload))
 	rootRoute(http.MethodGet, "/api/assets/:asset_id", bodyLimit, ctyunAssetHandler(h.OpenAIGateway.CtyunAssetGet))
 
-	// 无界智能（wujie_video）：上游原生 /api/v3 路径，仅注册这一条入口（不带别名）。
+	// 科华minimax（wujie_video）：上游原生 /api/v3 路径，仅注册这一条入口（不带别名）。
 	rootRoute(http.MethodPost, "/api/v3/contents/generations/tasks", bodyLimit, wujieVideoCreateHandler)
 	rootRoute(http.MethodGet, "/api/v3/contents/generations/tasks/:task_id", bodyLimit, wujieVideoStatusHandler)
 

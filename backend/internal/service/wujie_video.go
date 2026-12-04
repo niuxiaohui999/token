@@ -14,7 +14,7 @@ import (
 )
 
 // ──────────────────────────────────────────────────────────
-// 无界智能（聚合网关）视频透传 —— 与 ctyun_video 同构，差异只有两点：
+// 科华minimax（聚合网关）视频透传 —— 与 ctyun_video 同构，差异只有两点：
 //
 //   1) 默认 base URL 不同（https://notoken.pro）；
 //   2) 上游原生路径挂在 /api/v3 下（火山方舟原生样式），而天翼云是 /v1。
@@ -38,7 +38,7 @@ const (
 	WujieVideoEndpointTaskGet    WujieVideoEndpoint = "wujie_task_get"
 )
 
-// DefaultWujieVideoBaseURL 无界智能默认 base URL（host 根；/api/v3 由 upstreamPath 提供）。
+// DefaultWujieVideoBaseURL 科华minimax默认 base URL（host 根；/api/v3 由 upstreamPath 提供）。
 // 与前端 CUSTOM_BASE_URL_PRESETS 中的预设保持一致。
 const DefaultWujieVideoBaseURL = "https://notoken.pro"
 
@@ -74,7 +74,7 @@ func (e WujieVideoEndpoint) upstreamPath(resourceID string) string {
 	}
 }
 
-// buildWujieVideoURL 构建上游 URL：账号 base_url（缺省无界智能官方）+ 原生路径。
+// buildWujieVideoURL 构建上游 URL：账号 base_url（缺省科华minimax官方）+ 原生路径。
 // base_url 允许写成 host 根（https://notoken.pro）或带 /api/v3（https://notoken.pro/api/v3），
 // 统一剥掉尾部斜杠与 /api/v3 后再拼原生路径，保证两种写法等价、不会出现 /api/v3/api/v3。
 func buildWujieVideoURL(account *Account, endpoint WujieVideoEndpoint, resourceID string) (string, error) {
@@ -136,7 +136,7 @@ func IsWujieTaskSucceeded(status string) bool {
 	return strings.EqualFold(strings.TrimSpace(status), "succeeded")
 }
 
-// ForwardWujieVideo 把无界智能任务型请求透传到上游账号并原样回写响应。
+// ForwardWujieVideo 把科华minimax任务型请求透传到上游账号并原样回写响应。
 // 请求体除 model 按账号映射改写外不做任何转换；响应体原样透传。
 // 非 2xx 统一返回 UpstreamFailoverError 交给 handler 层 failover / 透传处理。
 func (s *OpenAIGatewayService) ForwardWujieVideo(
@@ -242,7 +242,7 @@ func (s *OpenAIGatewayService) ForwardWujieVideo(
 		Duration:         time.Since(startTime),
 	}
 	if endpoint.IsTaskGet() && usage.TotalTokens > 0 {
-		// 无界智能视频的 usage.total_tokens 全部为输出侧 token（无独立输入），
+		// 科华minimax视频的 usage.total_tokens 全部为输出侧 token（无独立输入），
 		// 记入 OutputTokens 走分组 output_price 的 per-token 定价。
 		result.Usage = OpenAIUsage{OutputTokens: usage.TotalTokens}
 		// 同上：分辨率与时长已由 ExtractWujieTaskUsage 解析出来，勿丢弃。

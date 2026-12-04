@@ -10,7 +10,7 @@ import (
 
 // DetectVideoInputInRequestBody 报告视频生成请求体的输入是否包含视频。
 //
-// 火山方舟（及其转售方天翼云 / 无界智能）的视频生成请求把输入放在 content 数组里，
+// 火山方舟（及其转售方天翼云 / 科华minimax）的视频生成请求把输入放在 content 数组里，
 // 输入视频元素形如：
 //
 //	{"type":"video_url","video_url":{"url":"..."},"role":"reference_video"}

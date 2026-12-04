@@ -112,7 +112,7 @@ func IsCtyunVideo(platform string) bool {
 	return platform == PlatformCtyunVideo
 }
 
-// IsWujieVideo 报告 platform 是否为无界智能视频平台（同为火山方舟任务型协议透传，
+// IsWujieVideo 报告 platform 是否为科华minimax视频平台（同为火山方舟任务型协议透传，
 // 差异仅在默认 base URL 与上游原生 /api/v3 路径前缀）。
 func IsWujieVideo(platform string) bool {
 	return platform == PlatformWujieVideo

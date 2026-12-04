@@ -38,7 +38,7 @@ const (
 	PlatformDeepseek   = "deepseek"    // DeepSeek
 	PlatformMiniMax    = "minimax"     // MiniMax (M 系列)
 	PlatformCtyunVideo = "ctyun_video" // 天翼云视频模型（边缘AI网关，火山方舟任务型协议）
-	PlatformWujieVideo = "wujie_video" // 无界智能（聚合网关，火山方舟任务型协议，上游原生 /api/v3 路径）
+	PlatformWujieVideo = "wujie_video" // 科华minimax（聚合网关，火山方舟任务型协议，上游原生 /api/v3 路径）
 	PlatformComposite  = "composite"
 )
 

@@ -17,7 +17,7 @@ import (
 )
 
 // ──────────────────────────────────────────────────────────
-// 无界智能视频（wujie_video 平台）网关 handler。
+// 科华minimax视频（wujie_video 平台）网关 handler。
 //
 // 客户端使用与上游完全同构的任务型协议（火山方舟原生路径，挂在 /api/v3 下）：
 //   POST /api/v3/contents/generations/tasks       创建视频任务
@@ -39,7 +39,7 @@ func (h *OpenAIGatewayHandler) WujieVideoStatus(c *gin.Context) {
 }
 
 func wujieVideoRequiredCapability(endpoint service.WujieVideoEndpoint) service.OpenAIEndpointCapability {
-	// 平台隔离已由 platformOverride=wujie_video 保证（调度器只选无界智能账号），
+	// 平台隔离已由 platformOverride=wujie_video 保证（调度器只选科华minimax账号），
 	// 模型匹配交给 requestedModel；无需附加端点能力要求。
 	_ = endpoint
 	return ""
