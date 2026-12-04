@@ -1,0 +1,245 @@
+<template>
+  <BaseDialog
+    :show="show"
+    :title="t('admin.users.editUser')"
+    width="normal"
+    @close="$emit('close')"
+  >
+    <form v-if="user" id="edit-user-form" @submit.prevent="handleUpdateUser" class="space-y-3">
+      <div>
+        <label class="input-label">{{ t('admin.users.email') }}</label>
+        <input v-model="form.email" type="email" class="input" />
+      </div>
+      <div>
+        <label class="input-label">{{ t('admin.users.password') }}</label>
+        <div class="flex gap-2">
+          <div class="relative flex-1">
+            <input v-model="form.password" type="text" class="input pr-10" :placeholder="t('admin.users.enterNewPassword')" />
+            <button v-if="form.password" type="button" @click="copyPassword" class="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1 transition-colors hover:bg-gray-100 dark:hover:bg-dark-700" :class="passwordCopied ? 'text-green-500' : 'text-gray-400'">
+              <svg v-if="passwordCopied" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+              <svg v-else class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" /></svg>
+            </button>
+          </div>
+          <button type="button" @click="generatePassword" class="btn btn-secondary px-3">
+            <Icon name="refresh" size="md" />
+          </button>
+        </div>
+      </div>
+      <div>
+        <label class="input-label">{{ t('admin.users.username') }}</label>
+        <input v-model="form.username" type="text" class="input" />
+      </div>
+      <div>
+        <label class="input-label">{{ t('admin.users.form.roleLabel') }}</label>
+        <Select
+          v-model="form.role"
+          :options="roleOptions"
+          :searchable="false"
+        />
+      </div>
+      <div>
+        <label class="input-label">{{ t('admin.users.notes') }}</label>
+        <textarea v-model="form.notes" rows="3" class="input"></textarea>
+      </div>
+      <div>
+        <label class="input-label">{{ t('admin.users.columns.concurrency') }}</label>
+        <input
+          v-model.number="form.concurrency"
+          type="number"
+          min="0"
+          step="1"
+          class="input"
+          :placeholder="t('admin.users.form.concurrencyPlaceholder')"
+          data-test="concurrency-input"
+        />
+        <p class="input-hint">{{ t('admin.users.form.concurrencyHint') }}</p>
+      </div>
+      <div>
+        <label class="input-label">{{ t('admin.users.form.rpmLimit') }}</label>
+        <input
+          v-model.number="form.rpm_limit"
+          type="number"
+          min="0"
+          step="1"
+          class="input"
+          :placeholder="t('admin.users.form.rpmLimitPlaceholder')"
+        />
+        <p class="input-hint">{{ t('admin.users.form.rpmLimitHint') }}</p>
+      </div>
+      <div>
+        <label class="input-label">{{ t('admin.users.form.expiryLabel') }}</label>
+        <Select v-model="form.expiryChoice" :options="expiryOptions" :searchable="false" />
+        <!-- 自定义天数：选「自定义」后才出现，右边实时预览换算出的到期日 -->
+        <div v-if="form.expiryChoice === 'custom'" class="mt-2 flex flex-wrap items-center gap-2">
+          <input
+            v-model.number="form.customDays"
+            type="number"
+            min="1"
+            max="3650"
+            step="1"
+            class="input w-28"
+            :placeholder="t('admin.users.form.expiryCustomPlaceholder')"
+            data-test="expiry-custom-days"
+          />
+          <span class="text-sm text-gray-500 dark:text-dark-400">{{ t('admin.users.form.expiryDaysUnit') }}</span>
+          <span v-if="customExpiryPreview" class="text-sm text-gray-500 dark:text-dark-400">
+            → {{ customExpiryPreview }}
+          </span>
+        </div>
+        <p class="input-hint">{{ t('admin.users.form.expiryHint') }}</p>
+      </div>
+      <UserAttributeForm v-model="form.customAttributes" :user-id="user?.id" />
+    </form>
+    <template #footer>
+      <div class="flex justify-end gap-3">
+        <button @click="$emit('close')" type="button" class="btn btn-secondary">{{ t('common.cancel') }}</button>
+        <button type="submit" form="edit-user-form" :disabled="submitting" class="btn btn-primary">
+          {{ submitting ? t('admin.users.updating') : t('common.update') }}
+        </button>
+      </div>
+    </template>
+  </BaseDialog>
+
+  <!-- 角色提升为管理员时后端要求 step-up 2FA，弹出 TOTP 验证后自动重试 -->
+  <TotpStepUpDialog :controller="stepUp" />
+</template>
+
+<script setup lang="ts">
+import { computed, ref, reactive, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useAppStore } from '@/stores/app'
+import { useClipboard } from '@/composables/useClipboard'
+import { adminAPI } from '@/api/admin'
+import type { AdminUser, UserAttributeValuesMap } from '@/types'
+import BaseDialog from '@/components/common/BaseDialog.vue'
+import Select from '@/components/common/Select.vue'
+import UserAttributeForm from '@/components/user/UserAttributeForm.vue'
+import Icon from '@/components/icons/Icon.vue'
+import { useStepUp, isStepUpBlocked, isStepUpCancelled, stepUpBlockReason } from '@/composables/useStepUp'
+import TotpStepUpDialog from '@/components/auth/TotpStepUpDialog.vue'
+
+const props = defineProps<{ show: boolean, user: AdminUser | null }>()
+const emit = defineEmits(['close', 'success'])
+const { t } = useI18n(); const appStore = useAppStore(); const { copyToClipboard } = useClipboard()
+
+const submitting = ref(false); const passwordCopied = ref(false)
+const roleOptions = computed(() => [
+  { value: 'user', label: t('admin.users.roles.user') },
+  { value: 'admin', label: t('admin.users.roles.admin') },
+  { value: 'auditor', label: t('admin.users.roles.auditor') },
+  { value: 'operator', label: t('admin.users.roles.operator') },
+  // 代理商仅用于展示当前角色：升/降级必须走「代理商」管理入口（后端对跨角色切换返回 400）
+  { value: 'agent', label: t('admin.users.roles.agent') }
+])
+const form = reactive({
+  email: '',
+  password: '',
+  username: '',
+  notes: '',
+  role: 'user' as AdminUser['role'],
+  concurrency: 1,
+  rpm_limit: 0,
+  // 'keep' | 'none' | 'custom' | 具体天数（'15' / '30' / '180' …）
+  expiryChoice: 'none' as string,
+  customDays: 90 as number,
+  customAttributes: {} as UserAttributeValuesMap
+})
+
+// 过期档位：已有过期时间时默认「保持当前」，避免误触清除；未设置过则默认无限期。
+const expiryOptions = computed(() => {
+  const options: { value: string; label: string }[] = []
+  if (props.user?.expires_at) {
+    options.push({
+      value: 'keep',
+      label: t('admin.users.form.expiryKeep', { date: new Date(props.user.expires_at).toLocaleDateString() })
+    })
+  }
+  options.push({ value: 'none', label: t('admin.users.form.expiryNone') })
+  for (const days of [15, 30, 180]) {
+    options.push({ value: String(days), label: t('admin.users.form.expiryDays', { days }) })
+  }
+  options.push({ value: 'custom', label: t('admin.users.form.expiryCustom') })
+  return options
+})
+
+// 自定义天数合法区间，与后端 binding:"min=1" 一致，上限防手滑（10 年）。
+const customDaysValid = computed(() => {
+  const days = Number(form.customDays)
+  return Number.isInteger(days) && days >= 1 && days <= 3650
+})
+
+// 选「自定义」时把天数换算成具体到期日，避免只看到数字不知道是哪天。
+const customExpiryPreview = computed(() => {
+  if (!customDaysValid.value) return ''
+  const d = new Date()
+  d.setDate(d.getDate() + Number(form.customDays))
+  return d.toLocaleDateString()
+})
+
+watch(() => props.user, (u) => {
+  if (u) {
+    Object.assign(form, { email: u.email, password: '', username: u.username || '', notes: u.notes || '', role: u.role || 'user', concurrency: u.concurrency, rpm_limit: u.rpm_limit ?? 0, expiryChoice: u.expires_at ? 'keep' : 'none', customDays: 90, customAttributes: {} })
+    passwordCopied.value = false
+  }
+}, { immediate: true })
+
+const generatePassword = () => {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789!@#$%^&*'
+  let p = ''; for (let i = 0; i < 16; i++) p += chars.charAt(Math.floor(Math.random() * chars.length))
+  form.password = p
+}
+const copyPassword = async () => {
+  if (form.password && await copyToClipboard(form.password, t('admin.users.passwordCopied'))) {
+    passwordCopied.value = true; setTimeout(() => passwordCopied.value = false, 2000)
+  }
+}
+const stepUp = useStepUp()
+
+const handleUpdateUser = async () => {
+  if (!props.user) return
+  if (!form.email.trim()) {
+    appStore.showError(t('admin.users.emailRequired'))
+    return
+  }
+  // 0 = 不限制，与网关 (AcquireUserSlot: maxConcurrency <= 0) 和批量改限额一致
+  if (!Number.isInteger(form.concurrency) || form.concurrency < 0) {
+    appStore.showError(t('admin.users.concurrencyNonNegative'))
+    return
+  }
+  const userId = props.user.id
+  submitting.value = true
+  try {
+    const data: any = { email: form.email, username: form.username, notes: form.notes, role: form.role, concurrency: form.concurrency, rpm_limit: form.rpm_limit }
+    if (form.password.trim()) data.password = form.password.trim()
+    // 过期档位：keep = 不动；none = 已有过期时间才发清除；天数 = 服务端按当前时刻换算
+    if (form.expiryChoice === 'none') {
+      if (props.user.expires_at) data.clear_expires_at = true
+    } else if (form.expiryChoice === 'custom') {
+      if (!customDaysValid.value) {
+        appStore.showError(t('admin.users.form.expiryCustomInvalid'))
+        return
+      }
+      data.expires_in_days = Number(form.customDays)
+    } else if (form.expiryChoice !== 'keep') {
+      data.expires_in_days = Number(form.expiryChoice)
+    }
+    // 提升为管理员属敏感操作：后端返回 STEP_UP_REQUIRED 时弹 TOTP 验证并重试
+    await stepUp.run(() => adminAPI.users.update(userId, data))
+    if (Object.keys(form.customAttributes).length > 0) await adminAPI.userAttributes.updateUserAttributeValues(userId, form.customAttributes)
+    appStore.showSuccess(t('admin.users.userUpdated'))
+    emit('success'); emit('close')
+  } catch (e: any) {
+    if (isStepUpCancelled(e)) {
+      // 用户主动取消二次验证：静默返回，表单保持打开。
+    } else if (isStepUpBlocked(e)) {
+      appStore.showError(
+        stepUpBlockReason(e) === 'STEP_UP_ADMIN_API_KEY_FORBIDDEN'
+          ? t('stepUp.adminApiKeyForbidden')
+          : t('stepUp.notEnabled')
+      )
+    } else {
+      appStore.showError(e?.message || t('admin.users.failedToUpdate'))
+    }
+  } finally { submitting.value = false }
+}
+</script>

@@ -1,0 +1,7 @@
+interface:
+  display_name: "STF Admin"
+  short_description: "Manage STF admin accounts and settings"
+  default_prompt: "Use $stf-admin to inspect and manage STF backend accounts safely."
+
+policy:
+  allow_implicit_invocation: true

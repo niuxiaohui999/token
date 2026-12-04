@@ -1,0 +1,57 @@
+# ============================================================
+# SmartToken Foundry 自动构建流水线 (GitLab CI)
+#
+# 触发规则：
+#   - push 到 smarttoken 分支   -> 构建 dev-<short_sha> 镜像
+#   - push git tag (如 v0.2.6) -> 构建 <tag> 镜像 (发布)
+# 目标镜像仓库：172.16.1.1/tjlt/stf
+# 依赖 CI 变量（项目 Settings > CI/CD > Variables）：
+#   HARBOR_USER / HARBOR_PASSWORD
+#
+# 说明：
+#   - Runner 为 master02 上的 docker executor（host docker.sock 挂载）
+#   - 镜像 tag 保留 git tag 原样（带 v），build-arg VERSION 去掉 v 前缀
+#     （控制台 UI 会自己拼 v，带 v 会出现 vv0.2.6）
+#   - 同时推送 :smarttoken 滚动别名，方便 GitOps 快速引用
+# ============================================================
+stages:
+  - build
+
+variables:
+  IMAGE_REPO: "172.16.1.1/tjlt/stf"
+
+workflow:
+  rules:
+    - if: '$CI_COMMIT_TAG'
+    - if: '$CI_COMMIT_BRANCH == "smarttoken"'
+    - when: never
+
+build:image:
+  stage: build
+  image: docker:latest
+  timeout: 40m
+  before_script:
+    - echo "$HARBOR_PASSWORD" | docker login -u "$HARBOR_USER" --password-stdin 172.16.1.1
+    - docker info --format '{{.ServerVersion}}'
+  script:
+    - |
+      if [ -n "$CI_COMMIT_TAG" ]; then
+        TAG="$CI_COMMIT_TAG"
+      else
+        TAG="dev-${CI_COMMIT_SHORT_SHA}"
+      fi
+      VERSION="${TAG#v}"
+      echo "==> 构建 ${IMAGE_REPO}:${TAG}   (VERSION=${VERSION})"
+      docker build \
+        --build-arg VERSION="${VERSION}" \
+        --build-arg COMMIT="${CI_COMMIT_SHORT_SHA}" \
+        --build-arg DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+        --build-arg ALPINE_MIRROR="${ALPINE_MIRROR:-mirrors.aliyun.com}" \
+        -t "${IMAGE_REPO}:${TAG}" \
+        -t "${IMAGE_REPO}:smarttoken" .
+      docker push "${IMAGE_REPO}:${TAG}"
+      docker push "${IMAGE_REPO}:smarttoken"
+      echo "==> 构建完成: ${IMAGE_REPO}:${TAG}"
+  rules:
+    - if: '$CI_COMMIT_TAG'
+    - if: '$CI_COMMIT_BRANCH == "smarttoken"'

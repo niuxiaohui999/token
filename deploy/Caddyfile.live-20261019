@@ -1,0 +1,13 @@
+# STF 边缘配置（2026-10-19 安全加固）
+# 目标：app 只信任 Caddy 生成的转发头；客户端自带的 X-Real-IP / CF-Connecting-IP /
+# X-Forwarded-For 一律被 {remote_host}（真实 TCP 对端）覆盖，防止伪造 IP 绕过登录限速。
+smarttoken.ghnorth.cn {
+    encode gzip
+
+    reverse_proxy 127.0.0.1:8080 {
+        header_up X-Real-IP {remote_host}
+        header_up CF-Connecting-IP {remote_host}
+        header_up X-Forwarded-For {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+    }
+}
