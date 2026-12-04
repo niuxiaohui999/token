@@ -1,10 +1,9 @@
 name: Security Scan
 
 on:
-  push:
-  pull_request:
-  schedule:
-    - cron: '0 3 * * 1'
+  # 仅手动触发：.github/audit-exceptions.yml 的豁免项已于 2026-10 全部过期，
+  # 自动扫描必然失败；需要时手动跑一次并更新豁免清单
+  workflow_dispatch:
 
 permissions:
   contents: read

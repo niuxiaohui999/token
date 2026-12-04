@@ -1,7 +1,5 @@
 <div align="center">
 
-<img src="assets/logo.svg" alt="STF" width="120" />
-
 # STF
 
 **AI API 网关平台 · 订阅配额分发管理**

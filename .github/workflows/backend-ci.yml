@@ -1,8 +1,9 @@
 name: CI
 
 on:
-  push:
-  pull_request:
+  # 仅手动触发：本仓库是代码快照，上游 CI 依赖 macos-15 runner、Go 1.27 与私有环境，
+  # 自动执行必然失败，故不挂 push / pull_request
+  workflow_dispatch:
 
 permissions:
   contents: read
