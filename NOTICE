@@ -1,0 +1,38 @@
+STF
+Copyright (C) 2026 The STF Authors
+
+This product includes software originally developed by Wei-Shaw as
+"Sub2API" (https://github.com/Wei-Shaw/sub2api), which is licensed under
+the GNU Lesser General Public License, version 3 (LGPL-3.0).
+
+The upstream license text is retained in the LICENSE file of this
+repository and applies to this work as a whole.
+
+Modifications
+-------------
+
+STF is a modified version of the work identified above. Changes made by
+the STF Authors include, but are not limited to:
+
+  * rebranding of the product name, module identifiers, UI strings and
+    assets (from "Sub2API" to "STF"), including removal of upstream
+    promotional components and outbound links;
+  * new upstream platform adapters and channel presets, covering
+    video-generation providers in addition to the original subscription
+    proxies;
+  * extensions to the billing, quota, subscription, audit and dashboard
+    aggregation modules;
+  * deployment tooling reworked for single-host Docker Compose
+    deployment, replacing the upstream Kubernetes/GitOps layout.
+
+These modifications are distributed under the terms of LGPL-3.0 as well.
+Individual modified files do not carry a separate per-file change
+notice; this NOTICE documents the change set as a whole.
+
+Source code for this work is published at:
+
+    https://github.com/niuxiaohui999/token
+
+Third-party components bundled in this repository remain under their own
+respective licenses. See the dependency manifests (backend/go.mod,
+frontend/package.json) for the full list.
