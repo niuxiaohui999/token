@@ -168,8 +168,8 @@ describe('useModelWhitelist', () => {
     })
   })
 
-  it('wujie_video 模型列表只含无界智能单模型', () => {
-    expect(getModelsByPlatform('wujie_video')).toEqual(['doubao-seedance-2.0-mini'])
+  it('wujie_video 模型列表只含科华minimax 单模型', () => {
+    expect(getModelsByPlatform('wujie_video')).toEqual(['minimax-h3'])
   })
 
   // 回归防护：getModelsByPlatform 的 default 分支兜底 claudeModels，

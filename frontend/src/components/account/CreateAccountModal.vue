@@ -3796,7 +3796,7 @@ const apiKeyBaseUrlPlaceholder = computed(() => {
     case 'ctyun_video':
       return 'https://ai.ctaigw.cn/v1'
     case 'wujie_video':
-      return 'https://notoken.pro/api/v3'
+      return 'https://slxh.ghnorth.cn:30443/v1/h3'
     default:
       return 'https://api.anthropic.com'
   }
@@ -4556,11 +4556,11 @@ watch(
         'cdance2.0-0813'
       ]
     } else if (newPlatform === 'wujie_video') {
-      // 无界智能：预设 base url + 默认 doubao-seedance 模型白名单（可改）
-      // 模型 ID 取上游 /v1/models 实测值 doubao-seedance-2.0-mini（分辨率/时长走请求体参数）
-      apiKeyBaseUrl.value = 'https://notoken.pro/api/v3'
+      // 科华minimax：预设本项目适配层入口 + 默认 minimax-h3 模型白名单（可改）
+      // 上游是火山方舟任务型协议适配层，模型名固定 minimax-h3（分辨率/时长走请求体参数）
+      apiKeyBaseUrl.value = 'https://slxh.ghnorth.cn:30443/v1/h3'
       modelRestrictionMode.value = 'whitelist'
-      allowedModels.value = ['doubao-seedance-2.0-mini']
+      allowedModels.value = ['minimax-h3']
     } else if (isCNProviderPlatform(newPlatform)) {
       apiKeyBaseUrl.value = defaultCNBaseUrl(newPlatform, accountMode.value, apiProtocol.value)
     } else {

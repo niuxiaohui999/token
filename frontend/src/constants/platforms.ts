@@ -17,7 +17,8 @@ export interface PlatformOption<T extends string = string> {
  */
 export const CONCRETE_PLATFORM_OPTIONS = [
   { value: 'deepseek', label: '百度千帆' },
-  { value: 'ctyun_video', label: '天翼云视频模型' }
+  { value: 'ctyun_video', label: '天翼云视频模型' },
+  { value: 'wujie_video', label: '科华minimax' }
 ] as const satisfies readonly PlatformOption<AccountPlatform>[]
 
 /** Platforms that can own a group. */

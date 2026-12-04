@@ -210,12 +210,11 @@ const cdanceModels = [
   'cdance2.5-0807', 'cdance2.0-0813'
 ]
 
-// 无界智能视频模型（doubao-seedance，同为火山方舟任务型协议）
-// ⚠️ 模型 ID 以上游 GET /v1/models 实际返回为准 = `doubao-seedance-2.0-mini`（2026-09-11 实测）。
-// 上游是 new-api 中转，模型名严格校验：写 `doubao-seedance-2.0` 会 503 model_not_found，
-// 写 `...-mini-480p-720p` 亦不存在；分辨率/时长由请求体 duration/ratio/resolution 控制，不进模型名。
+// 科华minimax 视频模型（MiniMax-H3，火山方舟任务型协议）
+// 上游是本项目适配层（经 litellm pass-through 透传），对外只有一个模型名 minimax-h3；
+// 分辨率/时长由请求体 target 参数控制，不进模型名。
 const wujieVideoModels = [
-  'doubao-seedance-2.0-mini'
+  'minimax-h3'
 ]
 
 // MiniMax

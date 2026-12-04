@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { CONCRETE_PLATFORM_OPTIONS } from '@/constants/platforms'
 
 describe('GroupsView Composite route options', () => {
-  it('only offers the two retained upstream platforms as route targets', () => {
+  it('offers the retained upstream platforms as route targets', () => {
     expect(CONCRETE_PLATFORM_OPTIONS.map((option) => option.value)).toEqual([
       'deepseek',
-      'ctyun_video'
+      'ctyun_video',
+      'wujie_video'
     ])
   })
 })

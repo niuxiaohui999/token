@@ -1237,7 +1237,7 @@ function generateRoutedCodexFiles(
     deepseek: 'deepseek-v4-pro',
     minimax: 'MiniMax-M3',
     ctyun_video: 'cdance2.0-0807',
-    wujie_video: 'doubao-seedance-2.0-mini',
+    wujie_video: 'minimax-h3',
     composite: 'gpt-5.5'
   }
   const preferredModel = preferredModels[platform] || ''
@@ -1253,7 +1253,7 @@ function generateRoutedCodexFiles(
     deepseek: '百度千帆',
     minimax: 'MiniMax',
     ctyun_video: 'Ctyun Video',
-    wujie_video: 'Wujie AI',
+    wujie_video: 'Kehua MiniMax',
     composite: 'Composite'
   }
   const label = labels[platform]

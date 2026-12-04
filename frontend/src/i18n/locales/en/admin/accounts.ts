@@ -110,7 +110,7 @@ export default {
         deepseek: '百度千帆',
         minimax: 'MiniMax',
         ctyun_video: 'Ctyun Video',
-        wujie_video: 'Wujie AI',
+        wujie_video: '科华minimax',
       },
       cnProviders: {
         accountMode: {
@@ -163,8 +163,8 @@ export default {
         apiKeyHint: 'API Key created in the Tianyi Edge AI Gateway console',
       },
       wujieVideo: {
-        baseUrlHint: 'Wujie AI Gateway URL (official: https://notoken.pro/api/v3)',
-        apiKeyHint: 'API Key created in the Wujie AI console',
+        baseUrlHint: '科华minimax Gateway URL (this deployment: https://slxh.ghnorth.cn:30443/v1/h3)',
+        apiKeyHint: 'API Key for the 科华minimax gateway',
       },
       customChannel: {
         title: 'Custom channel',

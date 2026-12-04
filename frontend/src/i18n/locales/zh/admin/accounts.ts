@@ -313,7 +313,7 @@ export default {
         deepseek: '百度千帆',
         minimax: 'MiniMax',
         ctyun_video: '天翼云视频模型',
-        wujie_video: '无界智能',
+        wujie_video: '科华minimax',
       },
       cnProviders: {
         accountMode: {
@@ -366,8 +366,8 @@ export default {
         apiKeyHint: '天翼云边缘AI网关控制台创建的 API Key',
       },
       wujieVideo: {
-        baseUrlHint: '无界智能网关地址（官方为 https://notoken.pro/api/v3）',
-        apiKeyHint: '无界智能控制台创建的 API Key',
+        baseUrlHint: '科华minimax 网关地址（本项目走 https://slxh.ghnorth.cn:30443/v1/h3）',
+        apiKeyHint: '科华minimax 网关的 API Key',
       },
       customChannel: {
         title: '自定义渠道',

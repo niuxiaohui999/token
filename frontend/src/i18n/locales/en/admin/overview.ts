@@ -1144,7 +1144,7 @@ export default {
         deepseek: '百度千帆',
         minimax: 'MiniMax',
         ctyun_video: 'Ctyun Video',
-        wujie_video: 'Wujie AI',
+        wujie_video: '科华minimax',
         composite: 'Composite',
       },
       deleteConfirm:

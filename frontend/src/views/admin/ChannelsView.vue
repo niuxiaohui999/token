@@ -763,7 +763,7 @@ const form = reactive({
 let abortController: AbortController | null = null
 
 // ── Platform config ──
-const platformOrder: GroupPlatform[] = ['anthropic', 'openai', 'gemini', 'antigravity', 'grok', 'kimi', 'zhipu', 'deepseek', 'minimax']
+const platformOrder: GroupPlatform[] = ['anthropic', 'openai', 'gemini', 'antigravity', 'grok', 'kimi', 'zhipu', 'deepseek', 'minimax', 'ctyun_video', 'wujie_video']
 // Composite pricing/mapping may target every concrete schedulable provider.
 const compositePlatforms: GroupPlatform[] = ['anthropic', 'openai', 'gemini', 'antigravity', 'grok', 'kimi', 'zhipu', 'deepseek', 'minimax']
 
@@ -782,7 +782,9 @@ function addPlatformSection(platform: GroupPlatform) {
     enabled: true,
     collapsed: false,
     group_ids: [],
-    model_mapping: {},
+    // 科华minimax：上游适配层只暴露 minimax-h3，且模型名与上游同名，
+    // 预填一条映射省去手配；模型广场按 model_mapping 投影，空映射会导致广场无条目。
+    model_mapping: platform === 'wujie_video' ? { 'minimax-h3': 'minimax-h3' } : {},
     model_pricing: [],
     web_search_emulation: false,
     codex_image_generation_bridge: false,

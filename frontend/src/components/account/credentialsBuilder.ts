@@ -392,8 +392,8 @@ export const CUSTOM_BASE_URL_PRESETS: CustomBaseUrlPreset[] = [
   // ── 天翼云视频模型（独立平台 ctyun_video：火山方舟任务型协议透传）──
   { label: '天翼云视频模型', url: 'https://ai.ctaigw.cn/v1', protocol: 'chat_completions', platform: 'ctyun_video' },
 
-  // ── 无界智能（独立平台 wujie_video：同为火山方舟任务型协议，上游原生路径挂在 /api/v3）──
-  { label: '无界智能', url: 'https://notoken.pro/api/v3', protocol: 'chat_completions', platform: 'wujie_video' }
+  // ── 科华minimax（独立平台 wujie_video：火山方舟任务型协议，上游原生路径挂在 /api/v3）──
+  { label: '科华minimax', url: 'https://slxh.ghnorth.cn:30443/v1/h3', protocol: 'chat_completions', platform: 'wujie_video' }
 ]
 
 /** 返回指定供应商 + 账号类型 + API 协议的默认 base url。 */

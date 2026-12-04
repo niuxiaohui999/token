@@ -1078,7 +1078,7 @@ export default {
         deepseek: '百度千帆',
         minimax: 'MiniMax',
         ctyun_video: '天翼云视频模型',
-        wujie_video: '无界智能',
+        wujie_video: '科华minimax',
         composite: 'Composite',
       },
       saving: '保存中...',
